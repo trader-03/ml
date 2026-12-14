@@ -1,0 +1,28 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score
+
+df = pd.read_csv("diabetes.csv")
+X = df.drop("Outcome", axis=1)
+y = df["Outcome"]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=0)
+
+sc = StandardScaler()
+X_train = sc.fit_transform(X_train)
+X_test = sc.transform(X_test)
+
+scores = [accuracy_score(y_test, KNeighborsClassifier(n_neighbors=k).fit(X_train, y_train).predict(X_test)) for k in range(1, 26)]
+best_k = scores.index(max(scores)) + 1
+print("Optimal K:", best_k, "Accuracy:", max(scores))
+
+model = KNeighborsClassifier(n_neighbors=best_k).fit(X_train, y_train)
+new = pd.DataFrame([[2, 150, 80, 30, 120, 35.0, 0.6, 45]], columns=X.columns)
+print("Diabetic" if model.predict(sc.transform(new))[0] == 1 else "Not Diabetic")
+
+plt.plot(range(1, 26), scores, marker="o")
+plt.xlabel("K")
+plt.ylabel("Accuracy")
+plt.show()

@@ -1,0 +1,38 @@
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.svm import SVC
+from sklearn.ensemble import RandomForestClassifier, AdaBoostClassifier, GradientBoostingClassifier, VotingClassifier, StackingClassifier
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+
+df = pd.read_csv("diabetes.csv")
+X = df.drop("Outcome", axis=1)
+y = df["Outcome"]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+sc = StandardScaler()
+X_train = sc.fit_transform(X_train)
+X_test = sc.transform(X_test)
+
+base = [("lr", LogisticRegression()),
+        ("dt", DecisionTreeClassifier(max_depth=4, random_state=42)),
+        ("svc", SVC(probability=True, random_state=42))]
+
+models = {
+    "Bagging (Random Forest)": RandomForestClassifier(random_state=42),
+    "Boosting (AdaBoost)": AdaBoostClassifier(random_state=42),
+    "Boosting (Gradient)": GradientBoostingClassifier(random_state=42),
+    "Voting": VotingClassifier(estimators=base, voting="soft"),
+    "Stacking": StackingClassifier(estimators=base, final_estimator=LogisticRegression())
+}
+
+rows = []
+for name, m in models.items():
+    p = m.fit(X_train, y_train).predict(X_test)
+    rows.append([name, accuracy_score(y_test, p), precision_score(y_test, p), recall_score(y_test, p), f1_score(y_test, p)])
+
+result = pd.DataFrame(rows, columns=["Method", "Accuracy", "Precision", "Recall", "F1"]).round(4)
+print(result.to_string(index=False))
+print("Best:", result.loc[result["Accuracy"].idxmax(), "Method"])

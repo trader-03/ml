@@ -1,0 +1,17 @@
+import pandas as pd
+from sklearn.preprocessing import LabelEncoder
+from sklearn.tree import DecisionTreeClassifier, export_text
+
+df = pd.read_csv("tennis.csv").drop("Day", axis=1)
+enc = {c: LabelEncoder().fit(df[c]) for c in df.columns}
+for c in df.columns:
+    df[c] = enc[c].transform(df[c])
+
+X = df.drop("PlayTennis", axis=1)
+y = df["PlayTennis"]
+model = DecisionTreeClassifier(criterion="entropy", random_state=0).fit(X, y)
+print(export_text(model, feature_names=list(X.columns)))
+
+test = {"Outlook": "Sunny", "Temperature": "Cool", "Humidity": "High", "Wind": "Strong"}
+row = pd.DataFrame([[enc[c].transform([v])[0] for c, v in test.items()]], columns=X.columns)
+print("Play Tennis:", enc["PlayTennis"].inverse_transform(model.predict(row))[0])

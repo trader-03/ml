@@ -1,0 +1,16 @@
+import pandas as pd
+import numpy as np
+
+df = pd.DataFrame({
+    "Name": ["Amit", "Neha", "Rahul", None, "Sneha", "Karan", "Pooja", "Rohit", "Anjali", "Vikas"],
+    "Age": [23, np.nan, 25, 22, 24, 21, 26, np.nan, 23, 25],
+    "City": ["Pune", "Mumbai", None, "Nashik", "Pune", "Nagpur", "Mumbai", "Pune", "Nashik", "Nagpur"],
+    "Marks": [78, 85, 69, 90, np.nan, 74, 88, 81, 92, 67]
+})
+
+print(df)
+print(df.isnull().sum())
+
+clean = df.dropna().reset_index(drop=True)
+print(clean)
+print("Remaining nulls:", clean.isnull().sum().sum())

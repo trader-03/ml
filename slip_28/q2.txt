@@ -1,0 +1,17 @@
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.svm import SVC
+from sklearn.metrics import accuracy_score
+
+iris = load_iris()
+X_train, X_test, y_train, y_test = train_test_split(iris.data, iris.target, test_size=0.2, random_state=0)
+
+acc = {}
+for k in ["linear", "poly", "rbf", "sigmoid"]:
+    acc[k] = accuracy_score(y_test, SVC(kernel=k).fit(X_train, y_train).predict(X_test))
+    print(k, acc[k])
+
+best = max(acc, key=acc.get)
+model = SVC(kernel=best).fit(X_train, y_train)
+print("Best kernel:", best)
+print("Flower type:", iris.target_names[model.predict([[6.1, 2.8, 4.7, 1.2]])[0]])

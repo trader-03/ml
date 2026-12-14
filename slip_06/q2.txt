@@ -1,0 +1,18 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import MinMaxScaler
+from sklearn.cluster import KMeans
+
+df = pd.read_csv("income.csv").dropna()
+X = MinMaxScaler().fit_transform(df[["Age", "Income($)"]])
+
+df["Cluster"] = KMeans(n_clusters=3, n_init=10, random_state=0).fit_predict(X)
+print(df)
+
+for c in range(3):
+    d = df[df["Cluster"] == c]
+    plt.scatter(d["Age"], d["Income($)"], label="Cluster " + str(c))
+plt.xlabel("Age")
+plt.ylabel("Income($)")
+plt.legend()
+plt.show()

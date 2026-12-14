@@ -1,0 +1,27 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import r2_score, mean_absolute_error
+
+df = pd.read_csv("Housing.csv")
+X = df[["area"]]
+y = df["price"]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=0)
+
+poly = PolynomialFeatures(degree=2)
+model = LinearRegression().fit(poly.fit_transform(X_train), y_train)
+y_pred = model.predict(poly.transform(X_test))
+
+print("MAE:", mean_absolute_error(y_test, y_pred))
+print("R2:", r2_score(y_test, y_pred))
+print("Price for 6000 sq.ft:", model.predict(poly.transform(pd.DataFrame({"area": [6000]})))[0])
+
+grid = pd.DataFrame({"area": np.linspace(X["area"].min(), X["area"].max(), 100)})
+plt.scatter(X, y, s=10, color="gray")
+plt.plot(grid, model.predict(poly.transform(grid)), color="red")
+plt.xlabel("Area")
+plt.ylabel("Price")
+plt.show()

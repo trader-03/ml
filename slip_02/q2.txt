@@ -1,0 +1,17 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import scipy.cluster.hierarchy as sch
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import AgglomerativeClustering
+
+df = pd.read_csv("Wholesale customers data.csv")
+X = StandardScaler().fit_transform(df.drop(["Channel", "Region"], axis=1))
+
+df["Cluster"] = AgglomerativeClustering(n_clusters=3, linkage="ward").fit_predict(X)
+
+print(pd.crosstab(df["Region"], df["Cluster"]))
+print(df.groupby("Cluster").mean().round(1))
+
+sch.dendrogram(sch.linkage(X, method="ward"), no_labels=True)
+plt.title("Dendrogram")
+plt.show()

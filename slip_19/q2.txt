@@ -1,0 +1,18 @@
+import pandas as pd
+from sklearn.preprocessing import LabelEncoder
+from sklearn.naive_bayes import CategoricalNB
+from sklearn.metrics import accuracy_score
+
+df = pd.read_csv("weather.csv", dtype=str)
+enc = {c: LabelEncoder().fit(df[c]) for c in df.columns}
+for c in df.columns:
+    df[c] = enc[c].transform(df[c])
+
+X = df.drop("play", axis=1)
+y = df["play"]
+model = CategoricalNB().fit(X, y)
+print("Accuracy:", accuracy_score(y, model.predict(X)))
+
+test = {"outlook": "sunny", "temperature": "cool", "humidity": "high", "windy": "true"}
+row = pd.DataFrame([[enc[c].transform([v])[0] for c, v in test.items()]], columns=X.columns)
+print("Play:", enc["play"].inverse_transform(model.predict(row))[0])

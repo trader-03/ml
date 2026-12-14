@@ -1,0 +1,14 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import LabelEncoder
+
+df = pd.read_csv("Iris.csv")
+df["species"] = LabelEncoder().fit_transform(df["species"])
+print(df.head())
+
+plt.scatter(df["petal_length"], df["petal_width"], c=df["species"], cmap="viridis")
+plt.xlabel("Petal Length")
+plt.ylabel("Petal Width")
+plt.title("Iris Scatter Plot")
+plt.colorbar(label="Species")
+plt.show()

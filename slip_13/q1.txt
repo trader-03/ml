@@ -1,0 +1,41 @@
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import MinMaxScaler
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Input, SimpleRNN, Dropout, Dense
+
+train = pd.read_csv("Google_Stock_Price_Train.csv")
+test = pd.read_csv("Google_Stock_Price_Test.csv")
+
+sc = MinMaxScaler()
+scaled = sc.fit_transform(train[["Open"]])
+X_train = np.array([scaled[i-60:i, 0] for i in range(60, len(scaled))]).reshape(-1, 60, 1)
+y_train = scaled[60:, 0]
+
+model = Sequential([
+    Input(shape=(60, 1)),
+    SimpleRNN(50, return_sequences=True),
+    Dropout(0.2),
+    SimpleRNN(50),
+    Dropout(0.2),
+    Dense(1)
+])
+model.compile(optimizer="adam", loss="mean_squared_error")
+model.fit(X_train, y_train, epochs=25, batch_size=32, verbose=0)
+
+total = pd.concat([train["Open"], test["Open"]]).values.reshape(-1, 1)
+inputs = sc.transform(total[len(total) - len(test) - 60:])
+X_test = np.array([inputs[i-60:i, 0] for i in range(60, len(inputs))]).reshape(-1, 60, 1)
+pred = sc.inverse_transform(model.predict(X_test, verbose=0))
+
+last = sc.transform(total[-60:]).reshape(1, 60, 1)
+next_day = sc.inverse_transform(model.predict(last, verbose=0))[0, 0]
+print("Last price:", total[-1, 0])
+print("Next day prediction:", next_day)
+print("Trend:", "Increasing" if next_day > total[-1, 0] else "Decreasing")
+
+plt.plot(test["Open"].values, color="red", label="Real")
+plt.plot(pred, color="blue", label="Predicted")
+plt.legend()
+plt.show()
